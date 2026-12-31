@@ -1,3 +1,5 @@
+-- table renamed to banktrans for shorter queries
+
 use retailanalyticsdb;
 CREATE TABLE sales_data (
     order_id INT PRIMARY KEY,
