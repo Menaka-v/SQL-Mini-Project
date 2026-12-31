@@ -3,7 +3,7 @@
 -- Retail Store Sales Analysis System
 
 CREATE DATABASE RetailStoreDB;
-use RetailstoreDB;
+use RetailStoreDB;
 
 CREATE TABLE store_sales
 (
@@ -102,7 +102,7 @@ select * from store_sales
 where sale_id between 1 and 5;
 
 #9
-select customer_name from store_Sales
+select customer_name from store_sales
 where customer_name like "r%";
 
 #10
@@ -149,20 +149,20 @@ having count(customer_name)>1;
 set SQL_SAFE_UPDATES=0;
 update store_sales
 set customer_name='Karan'
-where customer_name like 'amit';
+where customer_name = 'amit';
 
 -- advanced questions
 
 #21
 select city,sum(total_amount) as "Highest sales" from store_sales
 group by city
-order by "Highest sales" desc
+order by sum(total_amount) desc
 limit 1; 
 
 #22
 select category,sum(total_amount) as "Highest revenue is" from store_sales
 group by category
-order by "Highest revenue is" desc
+order by sum(total_amount) desc
 limit 1;
 
 #23
@@ -184,7 +184,7 @@ group by city;
 
 #27
 select sale_id,quantity*unit_price as "Gross amount",total_amount from store_sales;
-#here to see gross amount column inside the dataset like all columns and at last we want gross_sales means use select*"," comma to seperate it and view gross amt in full dataset as a virtual column
+#here to see gross amount column inside the dataset like all columns and at last we want gross_smount means use select* "," comma to seperate it and view gross amt in full dataset as a virtual column
 
 #28
 select customer_name,payment_mode from store_sales
@@ -194,7 +194,8 @@ where payment_mode="UPI";
 select payment_mode,count(payment_mode) from store_sales
 group by payment_mode
 order by count(payment_mode) desc
-limit 2; #here upi and cash are same count we would not know that if we use limit there we should use some advanced function
+limit 2; 
+#here upi and cash are same count we would not know that if we use limit there we should use some advanced function (subqueries)
 
 #30
 select product_name,unit_price from store_sales
@@ -202,8 +203,10 @@ where category="Furniture" # here we can use "AND" function also like where cate
 having unit_price>20000;
 
 #31
-select distinct customer_name,age from store_sales #in this dataset karan is 2 times so it should return only one karan but its giving karan because the ages are different the columns which i write after distinct should have duplicate values then only it will give only one name one karan
+select distinct customer_name,age from store_sales 
 where age between 25 and 35; #or use where age>=25 and age<=35;
+#in this dataset karan is 2 times so it should return only one karan but its giving karan because the ages are different the columns which i write after distinct should
+  have duplicate values then only it will give only one name one karan
 
 #32
 select gender,count(gender) from store_sales
