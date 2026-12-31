@@ -76,7 +76,7 @@ VALUES
 
 ('2026-01-18','Nisha','Lucknow','Cash',1,1);
 
-#basic level
+-- Basic level
 
 #1
 select * from items;
@@ -116,7 +116,8 @@ select * from items
 order by selling_price desc
 limit 5;
 
-#inner joins
+-- inner joins
+
 #11
 select o.customer_name,i.item_name,o.quantity from
 orders o inner join items i on o.item_id=i.item_id;
@@ -137,7 +138,8 @@ on i.item_id=o.item_id;
 select o.customer_name,i.supplier_name from orders o inner join items i 
 on i.item_id=o.item_id;
 
-#group bu questions
+-- group by questions
+
 #16
 select  i.item_name,sum(o.quantity) as 'total quantity sold' from items i left join orders o 
 on i.item_id=o.item_id
@@ -154,7 +156,7 @@ on i.item_id=o.item_id
 group by i.brand;
 
 #19
-select i.supplier_name,sum(o.quantity) as 'total quantity sold',sum(i.selling_price) as 'total sales' from orders o right join items i 
+select i.supplier_name,sum(o.quantity) as 'total quantity sold', sum(o.quantity * i.selling_price) as 'total sales' from orders o right join items i 
 on o.item_id=i.item_id
 group by supplier_name;
 
@@ -184,7 +186,8 @@ group by brand;
 select supplier_name,count(item_id) from items
 group by supplier_name;
 
-#aggregate questions
+-- aggregate questions
+
 #26
 select i.item_name as 'most sold product',sum(o.quantity) as 'total quantity sold' from items i inner join orders o 
 on i.item_id=o.item_id
@@ -218,82 +221,80 @@ select sum(stock_quantity) as 'total stock available' from items;
 #32
  select sum(quantity) as 'total quantity sold' from orders;
  
- #33
+#33
  select count(item_id) as 'total number of products' from items ;
  
- #34
+#34
  select count(order_id) as 'total number of orders' from orders;
  
- #35
+#35
  select avg(quantity) as ' average order quantity' from orders;
  
- #business analytics questions
- #36
-select i.category as 'most popular category'
+--business analytics questions
+
+#36
+select i.category as 'most popular category', sum(o.quantity) as 'quantity sold'
 from orders o inner join items i on i.item_id=o.item_id
 group by i.category
 order by count(o.quantity) desc 
 limit 1;
 
- #37
+#37
  select city as 'city placing most orders',count(*) from orders
  group by city
  order by count(*) desc
  limit 1;
  
- #38
+#38
  select i.supplier_name,sum(o.quantity) from orders o inner join items i 
  on i.item_id=o.item_id
  group by supplier_name
  order by sum(o.quantity) desc
  limit 1;
  
- #39
+#39
  select o.payment_mode,count(order_id) from orders o inner join items i 
  on i.item_id=o.item_id
  group by o.payment_mode
  order by count(order_id)  desc
  limit 1;
  
- #40
- select i.item_name from orders o left join items i 
+#40
+ select i.item_name from item i left join orders o
  on i.item_id=o.item_id
- where i.item_id is null ;
+ where o.order_id is null ;
  #no output means no items is in kind of not ever ordered
  
- #41
+#41
  select item_name,stock_quantity from items 
  where stock_quantity<20;
  
- #42
+#42
  select o.customer_name from orders o inner join items i
  on i.item_id=o.item_id
  where i.category like 'electronics';
  
- #43
+#43
  select o.customer_name from orders o inner join items i 
  on i.item_id=o.item_id
  where i.category='Furniture';
  
- #44
+#44
  select i.brand as 'highest quantity sold brand',sum(o.quantity) from orders o inner join items i 
  on i.item_id=o.item_id
  group by i.brand
  order by sum(o.quantity) desc
  limit 1;
  
- #45
+#45
  select item_name,max(stock_quantity) as 'highest stock' from items
  group by item_name
  order by max(stock_quantity) desc
  limit 1;
  
 #46
-select i.item_name,sum(o.quantity) as 'lowest stock product' from items i inner join orders o 
-on i.item_id=o.item_id
-group by i.item_name 
-order by sum(o.quantity)
-limit 1;
+select item_name, stock_quantity as 'Lowest stocked item' from items
+order by stock_quantity limit 1;
 
 #47
 select city as 'highest purchased city',sum(quantity) as 'total quantity' from orders
@@ -308,8 +309,13 @@ order by count(i.item_name) desc
 limit 1;
 
 #49
+select category, sum(stock_quantity) as available_stock
+from items group by category
+order by available_stock limit 1;
+
+ 
+-- KPI report
 #50
-#kpi report
 select 
  (select count(*) from items) as 'total products',
  (select count(*) from orders) as 'total orders',
