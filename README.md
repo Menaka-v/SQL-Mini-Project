@@ -194,3 +194,17 @@ These findings may help existing hotels identify areas for further investigation
 With additional supporting data, including customer feedback, cancellation reasons and more detailed revenue information, hotels could make more informed decisions to improve customer retention, operational efficiency and profitability.
 
 **Project limitations:** The dataset contains historical records, incomplete years and missing values in some columns. The relationships identified in this analysis do not necessarily establish the causes of customer cancellations.
+
+## Assignment Projects
+
+Three SQL projects from my data analytics course assignment. Each folder has the table setup, sample data and my solutions to the business questions.
+
+| Project | Database | What it covers |
+|---|---|---|
+| [01 Retail Store Sales Analysis](Assignment_Projects/01_Retail_Store_Sales) | `RetailStoreDB` | One `store_sales` table, 20 records, 35 questions: filtering, aggregates, GROUP BY / HAVING, date functions and a KPI report |
+| [02 Bank Transactions and Risk Analytics](Assignment_Projects/02_Bank_Transactions_Risk) | `bank_db` | 1,000 sample transactions, 100 questions in 6 modules: reporting, KPIs, customer analytics, branch performance, fraud and risk, dashboard KPIs |
+| [03 Retail Order Analysis](Assignment_Projects/03_Retail_Order_Analysis) | `RetailAnalyticsDB` | `items` and `orders` tables (foreign key), 55 questions: joins, GROUP BY, aggregates, revenue and a KPI report |
+
+**How to run:** MySQL 8 or MySQL Workbench, files top to bottom. For the bank project, run `02a_bank_db_setup_and_data.sql` first, then `02b_bank_db_queries.sql`.
+
+**Note:** all data is sample or computer-generated, with no real customer information.
