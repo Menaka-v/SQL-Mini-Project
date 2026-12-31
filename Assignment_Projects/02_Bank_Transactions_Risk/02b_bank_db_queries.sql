@@ -1101,13 +1101,10 @@ select  * from banktrans
 where payment_channel="atm";
 
 #13
-#select * from banktrans
-#where payment_cha
-
-#14
 select * from banktrans
 where payment_channel="cheque";
 
+#14
 select * from banktrans
 where payment_channel="net banking";
 
@@ -1204,14 +1201,14 @@ select max(balance_after_transaction) from banktrans;
 select min( balance_after_transaction) from banktrans;
 
 #38
-select monthname(transaction_date),sum(transaction_amount) from banktrans
-group by month(transaction_date),monthname(transaction_date)
-order by month(transaction_date);
+select year(transaction_date) as "yr", monthname(transaction_date) as "month_name",sum(transaction_amount) from banktrans
+group by year(transaction_date), month(transaction_date), monthname(transaction_date)
+order by year(transaction_date), month(transaction_date);
 
 #39
-select quarter(transaction_date) as 'quarters',sum(transaction_amount)  as 'QUARTERLY BUSINESS' from banktrans
-group by  quarter(transaction_date)
-order by  quarter(transaction_date);
+select year(transaction_date) as "yr", quarter(transaction_date) as 'quarters',sum(transaction_amount)  as 'QUARTERLY BUSINESS' from banktrans
+group by  year(transaction_date), quarter(transaction_date)
+order by year(transaction_date), quarter(transaction_date);
 
 #40
 select year(transaction_date) AS 'YEAR',sum(transaction_amount)  as ' YEARLY BUSINESS' from banktrans
@@ -1220,20 +1217,20 @@ group by year(transaction_date);
 -- module 3
 
 #41
-select customer_name,sum(transaction_amount) from banktrans
-group by customer_name
+select customer_id, customer_name, sum(transaction_amount) from banktrans
+group by customer_id
 order by sum(transaction_amount) desc
 limit 10;
 #output definetly thapputha ye na cust id acc no yellame same cus na kooda ovvoru transaction ku marudhu so result not accurate summa oru output
 
 #42
-select customer_name,count(customer_name) from banktrans 
-group by customer_name
-having count(customer_name)>5;
+select customer_id, customer_name, count(customer_name) from banktrans 
+group by customer_id
+having count(customer_id)>5;
 
 #43
-select customer_name,sum(transaction_amount) from banktrans
-group by customer_name
+select customer_id, customer_name, sum(transaction_amount) from banktrans
+group by customer_id
 having sum(transaction_amount)>500000;
 
 #44
@@ -1273,6 +1270,13 @@ where account_type='business';
 select avg(age) as 'average customer age' from banktrans;
 
 #52
+select case when age < 30 then 'Young (below 30)'
+            when age < 60 then 'Middle (between 30 and 59)'
+            when agw > 60 then 'Senior (60 and above)' end as 'Age_group',
+count(distinct customer_id) as 'customers', sum(transaction_amount) as 'total businesss'
+from banktrans
+group by Age_group
+order by min(age);
 
 #53
 select city,count(distinct customer_id) from banktrans
@@ -1292,15 +1296,16 @@ group by occupation;
 #output thappu as dataset thappu
 
 #57
-select customer_name,customer_id from banktrans
-where payment_channel='upi';
+select customer_id from banktrans
+group by customer_id
+having sum(payment_channel <> 'upi') = 0;
 
 #58
 select customer_name,customer_id from banktrans
 where payment_channel='atm';
 
 #59
-select customer_name,customer_id from banktrans
+select distinct customer_id,customer_name from banktrans
 where payment_channel='net banking';
 
 #60
@@ -1358,8 +1363,9 @@ where customer_segment='Premium'
 group by branch_name;
 
 #70
-
-
+select branch_name, year(transation_date) as 'year', sum(transaction_amount) from banktrans
+group by branch_name, year(transaction_date)
+order by branch_name, yr;
 
 #71
 select branch_name,sum(transaction_amount) as "total transaction value",count(transaction_amount) from banktrans
@@ -1368,28 +1374,27 @@ group by branch_name;
 
 #72
 select branch_name,sum(transaction_amount) as 'total value of digital transaction',count(transaction_amount) as 'count of digital transactions' from banktrans
-where payment_channel in ('net banking','mobile banking','ATM','upi')
+where payment_channel in ('net banking','mobile banking','upi')
 group by branch_name;
 
 #73
-select branch_name,customer_segment,count(customer_segment) as 'customers in each segment' from banktrans
+select branch_name,customer_segment,count(distinct customer_id) as 'customers in each segment' from banktrans
 group by customer_segment,branch_name
 order by customer_segment desc;
 
 #74 gender ratio
 select branch_name,
-sum(case
+count(distinct case
  when gender='male' then 1 
  else 0 end) as 'male customers',
-sum(case 
+count(distinct case 
  when gender='female' then 1
  else 0 end) as 'female customers'
 from banktrans
 group by branch_name;
-#ratio poda terila
 
 #75
-select branch_name,occupation,count(occupation) as 'count of each occupation cust' from banktrans
+select branch_name,occupation,count(distinct occupation) as 'count of each occupation cust' from banktrans
 group by branch_name,occupation
 order by branch_name;
 
@@ -1401,11 +1406,13 @@ where transaction_amount> 200000;
 
 #77
 select * from banktrans
-where transaction_type='deposit' and transaction_amount>200000;
+where transaction_type = 'Deposit' and payment_channel = 'Cash'
+and transaction_amount > 200000;
 
 #78
 select * from banktrans
-where transaction_type='withdrawal' and transaction_amount>200000;
+where transaction_type='withdrawal' and transaction_amount>200000
+and payment_channel = 'Cash';
 
 #79
 select customer_id,transaction_amount as 'high value transactions' from banktrans
@@ -1438,8 +1445,10 @@ select customer_name,transaction_amount from banktrans
 where transaction_type='deposit' and transaction_amount>=450000;
 
 #85
-#select customer_id,trasanction_amount as 'suspicious transactions' from banktrans
-#where transaction_amount in (10000,200000,500000,1000)
+select customer_id, transaction_date, count(*) as txns_that_day, sum(transaction_amount) as total_amount
+from banktrans
+group by customer_id, transaction_date
+having count(*) > 1;
 
 #86
 select customer_name,customer_id from banktrans
@@ -1491,7 +1500,7 @@ sum(transaction_amount) as 'total business / total transaction value',
 sum(case when transaction_type='deposit' then transaction_amount else 0 end) as 'Total deposits',
 sum(case when transaction_type='withdrawal' then transaction_amount else 0 end) as 'total withdrawals',
 avg(transaction_amount) as 'Average transaction',avg(balance_after_transaction) as 'average balance',
-max(transaction_amount),
+max(transaction_amount) as 'Highest transaction',
 (select branch_name from banktrans
 group by branch_name
 order by sum(transaction_amount) desc
@@ -1500,7 +1509,7 @@ limit 1) as 'Best Branch',
 where transaction_amount>400000
 group by customer_name,customer_id
 having count(*)>1
-order by sum(transaction_amount)
+order by sum(transaction_amount) desc
 limit 1)as 'best customer'
 
 from banktrans;
